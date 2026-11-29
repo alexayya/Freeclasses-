@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classic Flix: free public-domain movies</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
+--bg:#f1f3f6;--surface:#fff;--ink:#14212e;--muted:#5d6d7e;--accent:#e2572b;--line:#d3dae1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--surface:#161d27;--ink:#eef2f6;--muted:#9aa8b6;--accent:#ff7a45;--line:#27323f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1117;--surface:#161d27;--ink:#eef2f6;--muted:#9aa8b6;--accent:#ff7a45;--line:#27323f;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.logo{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;z-index:2;font:800 1.2rem Georgia,serif;color:#fff;letter-spacing:.02em}
+.logo b{color:var(--accent)}
+.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;padding:20px 16px 22px;color:#fff;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(13,17,23,.96)),linear-gradient(135deg,hsl(var(--h,215),55%,32%),hsl(calc(var(--h,215) + 50),60%,14%))}
+.hero h1{font:800 clamp(2rem,9vw,3.2rem)/1 Georgia,serif;margin:0 0 8px;letter-spacing:.02em}
+.hero p{margin:0 0 14px;max-width:46ch;color:#d5dde5;font-size:.92rem}
+.tags{font-size:.85rem;color:#e6ecf1;margin-bottom:8px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.play{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#fff;color:#111;font-weight:700;text-decoration:none}
+.add{padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+h2{font-size:1.1rem;margin:22px 16px 10px}
+.rowx{display:flex;gap:10px;overflow-x:auto;padding:0 16px 4px;scroll-snap-type:x proximity}
+.rowx::-webkit-scrollbar{display:none}
+.card{flex:0 0 132px;scroll-snap-align:start}
+.poster{aspect-ratio:2/3;border-radius:10px;display:flex;align-items:flex-end;padding:8px;color:#fff;font:800 .95rem/1.1 Georgia,serif;text-shadow:0 1px 5px rgba(0,0,0,.5);cursor:pointer;border:0;width:100%;text-align:left}
+.cm{font-size:.75rem;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;padding:0 16px}
+.page{display:none}.page.on{display:block}
+.top{padding:calc(16px + env(safe-area-inset-top,0px)) 16px 0}
+.top h1{margin:0;font:800 1.6rem Georgia,serif}
+.box{margin:14px 16px;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.box a{color:var(--accent);font-weight:600}
+.ad{margin:18px 16px;padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted);font-size:.85rem}
+.foot{margin:16px;color:var(--muted);font-size:.78rem}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.panel{background:var(--surface);width:100%;border-radius:18px 18px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto}
+.panel h3{margin:0 0 4px;font:800 1.4rem Georgia,serif}
+.panel .m{color:var(--muted);font-size:.85rem;margin-bottom:8px}
+.panel .btns{margin-top:14px}
+.panel .add{border-color:var(--line);color:var(--ink);background:var(--surface)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px;z-index:10;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+nav button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:.75rem;padding:8px 2px;border-radius:999px;cursor:pointer}
+nav button[aria-current=true]{background:var(--accent);color:#fff;font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head><body>
+<div class="logo">Classic<b>Flix</b></div>
+
+<section class="page on" id="home">
+  <div class="hero" id="hero"></div>
+  <div id="rows"></div>
+  <div class="ad">Ad space</div>
+  <p class="foot">Public domain in the US. Rules differ by country. This app hosts no video; links go to the Internet Archive.</p>
+</section>
+
+<section class="page" id="all">
+  <div class="top"><h1>All films</h1></div>
+  <h2 style="margin-top:12px">Everything free to watch</h2>
+  <div class="grid" id="allGrid"></div>
+</section>
+
+<section class="page" id="new">
+  <div class="top"><h1>New releases</h1></div>
+  <div class="box">Recent movies are not free to stream legally. These services show where any title plays, and some pay affiliate commissions:
+    <p><a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a> · <a href="https://tubitv.com/" target="_blank" rel="noopener">Tubi (free with ads)</a> · <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a></p>
+    <p class="cm">Swap in your own affiliate links once you are approved.</p>
+  </div>
+</section>
+
+<section class="page" id="mine">
+  <div class="top"><h1>My list</h1></div>
+  <div class="grid" id="mineGrid" style="margin-top:12px"></div>
+  <p class="foot" id="mineEmpty">Nothing saved yet. Open a film and tap Add to list.</p>
+</section>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<nav>
+  <button data-p="home" aria-current="true">Home</button>
+  <button data-p="all" aria-current="false">Films</button>
+  <button data-p="new" aria-current="false">New</button>
+  <button data-p="mine" aria-current="false">My List</button>
+</nav><script>
+var F=[
+{t:"Metropolis",y:1927,g:"Sci-Fi",m:150,h:215,d:"A towering city, a rebel robot and a divided society."},
+{t:"Nosferatu",y:1922,g:"Horror",m:94,h:150,d:"The unauthorized Dracula story that defined screen vampires."},
+{t:"The General",y:1926,g:"Comedy",m:78,h:25,d:"Buster Keaton chases a stolen locomotive across the Civil War."},
+{t:"The Cabinet of Dr. Caligari",y:1920,g:"Horror",m:76,h:280,d:"A sleepwalker, a sinister showman and warped painted sets."},
+{t:"A Trip to the Moon",y:1902,g:"Sci-Fi",m:14,h:200,d:"Scientists fire a capsule into the Moon’s face."},
+{t:"Safety Last!",y:1923,g:"Comedy",m:70,h:60,d:"Harold Lloyd dangles from a clock high above the street."},
+{t:"His Girl Friday",y:1940,g:"Comedy",m:92,h:340,d:"A fast-talking editor tries to win back his star reporter."},
+{t:"Charade",y:1963,g:"Mystery",m:113,h:190,d:"Audrey Hepburn and Cary Grant in a Paris caper."},
+{t:"Night of the Living Dead",y:1968,g:"Horror",m:96,h:0,d:"Strangers barricade a farmhouse against the dead."},
+{t:"The Kid",y:1921,g:"Comedy",m:68,h:45,d:"Charlie Chaplin’s Tramp raises an abandoned child."},
+{t:"Sherlock Jr.",y:1924,g:"Comedy",m:45,h:35,d:"A projectionist steps into the movie he is watching."},
+{t:"The Phantom of the Opera",y:1925,g:"Horror",m:93,h:310,d:"Lon Chaney haunts the Paris Opera beneath a famous mask."},
+{t:"Plan 9 from Outer Space",y:1957,g:"Sci-Fi",m:79,h:120,d:"Aliens raise the dead in a cult-favorite B-movie."},
+{t:"Carnival of Souls",y:1962,g:"Horror",m:78,h:250,d:"A woman survives a crash and is followed by pale figures."}
+];
+var saved=[];try{saved=JSON.parse(localStorage.getItem("cf-list")||"[]")}catch(e){}
+function persist(){try{localStorage.setItem("cf-list",JSON.stringify(saved))}catch(e){}}
+function link(f){return"https://archive.org/search?sort=-downloads&query="+encodeURIComponent("title:("+f.t+") AND mediatype:movies AND year:"+f.y+" AND -collection:movie_trailers")}
+function bg(f){return"linear-gradient(160deg,hsl("+f.h+",55%,34%),hsl("+((f.h+50)%360)+",60%,14%))"}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function card(f){
+  var w=el("div","card"),b=el("button","poster",f.t);b.style.background=bg(f);b.setAttribute("aria-label","Open "+f.t);
+  b.onclick=function(){openSheet(f)};w.append(b,el("div","cm",f.y+" · "+f.g));return w}
+function has(f){return saved.indexOf(f.t)>-1}
+function toggle(f){var i=saved.indexOf(f.t);if(i>-1)saved.splice(i,1);else saved.push(f.t);persist();drawMine();}
+function drawHero(){
+  var f=F[0],h=document.getElementById("hero");h.textContent="";h.style.setProperty("--h",f.h);
+  var box=el("div");box.append(el("div","tags","★ Featured · "+f.y+" · "+f.g),el("h1","",f.t),el("p","",f.d));
+  var bt=el("div","btns"),pl=el("a","play","▶ Play free");pl.href=link(f);pl.target="_blank";pl.rel="noopener";
+  var ad=el("button","add",has(f)?"✓ Saved":"+ My list");ad.onclick=function(){toggle(f);ad.textContent=has(f)?"✓ Saved":"+ My list"};
+  bt.append(pl,ad);box.append(bt);h.append(box)}
+function drawRows(){
+  var r=document.getElementById("rows");r.textContent="";
+  [["Sci-Fi","Sci-Fi"],["Horror","Horror"],["Comedy","Comedy"],["Mystery","Mystery"]].forEach(function(p){
+    var items=F.filter(function(f){return f.g===p[0]});if(!items.length)return;
+    r.append(el("h2","",p[1]+" classics"));var row=el("div","rowx");items.forEach(function(f){row.append(card(f))});r.append(row)})}
+function drawAll(){var g=document.getElementById("allGrid");g.textContent="";F.forEach(function(f){g.append(card(f))})}
+function drawMine(){
+  var g=document.getElementById("mineGrid");g.textContent="";
+  var list=F.filter(has);list.forEach(function(f){g.append(card(f))});
+  document.getElementById("mineEmpty").style.display=list.length?"none":"block"}
+function openSheet(f){
+  var p=document.getElementById("panel");p.textContent="";
+  p.append(el("h3","",f.t),el("div","m",f.y+" · "+f.g+" · "+f.m+" min"),el("div","",f.d));
+  var bt=el("div","btns"),pl=el("a","play","▶ Watch free");pl.href=link(f);pl.target="_blank";pl.rel="noopener";
+  var ad=el("button","add",has(f)?"✓ In my list":"+ Add to list");ad.onclick=function(){toggle(f);ad.textContent=has(f)?"✓ In my list":"+ Add to list"};
+  var cl=el("button","add","Close");cl.onclick=function(){document.getElementById("sheet").classList.remove("on")};
+  bt.append(pl,ad,cl);p.append(bt);document.getElementById("sheet").classList.add("on")}
+document.getElementById("sheet").onclick=function(e){if(e.target===this)this.classList.remove("on")};
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("nav button").forEach(function(x){x.setAttribute("aria-current",x===b)});
+  document.querySelectorAll(".page").forEach(function(s){s.classList.toggle("on",s.id===b.dataset.p)});window.scrollTo(0,0)}});
+drawHero();drawRows();drawAll();drawMine();
+</script>
+</body>
+</html>
