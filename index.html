@@ -33,6 +33,7 @@ input[type=search]{flex:1 1 200px;padding:11px 14px;border:1px solid var(--line)
 .aff h2{font-size:1.2rem;margin-bottom:6px}
 .aff a{color:var(--accent);font-weight:600}
 .aff ul{margin:8px 0;padding-left:20px}
+.aff li{margin:4px 0}
 .app{display:block;margin:0 0 16px;padding:14px 16px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
 footer{margin-top:24px;color:var(--muted);font-size:.8rem}
 </style>
@@ -51,12 +52,7 @@ footer{margin-top:24px;color:var(--muted);font-size:.8rem}
   <div class="ad">Ad space</div>
   <div class="aff">
     <h2>Articles</h2>
-    <ul>
-      <li><a href="horror.html">5 free horror classics you can watch legally</a></li>
-      <li><a href="comedy.html">4 silent comedies you can watch free</a></li>
-      <li><a href="scifi.html">3 free sci-fi classics you can watch legally</a></li>
-      <li><a href="talkies.html">2 free classic movies with dialogue that still feel fresh</a></li>
-    </ul>
+    <ul id="arts"></ul>
   </div>
   <div class="aff" id="new">
     <h2>Where to watch new movies</h2>
@@ -74,6 +70,18 @@ footer{margin-top:24px;color:var(--muted);font-size:.8rem}
   </div>
   <footer>These films are public domain in the US. Rules differ by country, so check yours. This site hosts no video; links go to the Internet Archive.</footer>
 </div><script>
+var ARTICLES=[
+["guide.html","How to watch classic movies free and legally"],
+["horror.html","5 free horror classics you can watch legally"],
+["monsters.html","5 silent monster and fantasy films you can watch free"],
+["comedy.html","4 silent comedies you can watch free"],
+["keaton.html","Buster Keaton: 4 films you can watch free"],
+["chaplin.html","Charlie Chaplin: 5 early films you can watch free"],
+["scifi.html","3 free sci-fi classics you can watch legally"],
+["talkies.html","2 free classic movies with dialogue that still feel fresh"]
+];
+var arts=document.getElementById("arts");
+ARTICLES.forEach(function(a){var li=document.createElement("li"),l=document.createElement("a");l.href=a[0];l.textContent=a[1];li.appendChild(l);arts.appendChild(li)});
 var FILMS=[
 {t:"A Trip to the Moon",y:1902,g:"Sci-Fi",m:14,d:"The first great space adventure: scientists fire a capsule into the Moon’s face.",h:200},
 {t:"The Cabinet of Dr. Caligari",y:1920,g:"Horror",m:76,d:"A sleepwalker, a sinister showman and warped painted sets.",h:280,u:"NightOfTheLivingDeadwithSpanishSubtitles"},
